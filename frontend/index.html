@@ -54,6 +54,23 @@
         <h2>My Gallery</h2>
         <span id="imageCount" class="image-count">0 images</span>
       </div>
+      <!-- Bulk delete controls -->
+<div id="bulkActions" class="bulk-actions hidden">
+
+  <label class="select-all-label">
+    <input type="checkbox" id="selectAll" />
+    Select All
+  </label>
+
+  <span id="selectedCount" class="selected-count">
+    0 selected
+  </span>
+
+  <button id="bulkDeleteBtn" class="bulk-delete-btn" disabled>
+    Delete Selected (0)
+  </button>
+
+</div>
 
       <div id="emptyMessage" class="empty-state">
         <span class="empty-icon"> 🖼️ 🖼 🖼️</span>

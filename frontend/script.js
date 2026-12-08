@@ -23,6 +23,16 @@ let imageTotal = 0;
 let selectedFiles = [];
 let errorTimer = null;
 
+
+// ===== Bulk delete variables =====
+const bulkActions = document.getElementById("bulkActions");
+const selectAll = document.getElementById("selectAll");
+const selectedCount = document.getElementById("selectedCount");
+const bulkDeleteBtn = document.getElementById("bulkDeleteBtn");
+
+const selectedImages = new Set();
+let bulkDeleting = false;
+
 // ===== Error banner =====
 function showError(message) {
   errorMessage.textContent = message;
@@ -76,6 +86,7 @@ async function loadGallery() {
 
     gallery.innerHTML = "";
     imageTotal = 0;
+    selectedImages.clear();
 
     if (images.length === 0) {
       emptyMessage.classList.remove("hidden");
@@ -218,6 +229,29 @@ uploadBtn.addEventListener("click", async () => {
 function renderImageCard(imageURL, filename) {
   const card = document.createElement("div");
   card.className = "image-card";
+  // Checkbox for multiple image selection
+const checkbox = document.createElement("input");
+checkbox.type = "checkbox";
+checkbox.className = "image-checkbox";
+checkbox.setAttribute("aria-label", `Select ${filename}`);
+
+checkbox.addEventListener("click", (e) => {
+  e.stopPropagation();
+});
+
+checkbox.addEventListener("change", () => {
+  if (checkbox.checked) {
+    selectedImages.add(filename);
+    card.classList.add("selected");
+  } else {
+    selectedImages.delete(filename);
+    card.classList.remove("selected");
+  }
+
+  updateBulkControls();
+});
+
+card.appendChild(checkbox);
 
   const img = document.createElement("img");
   img.src = imageURL;
@@ -243,7 +277,10 @@ function renderImageCard(imageURL, filename) {
 }
 
 function updateImageCount() {
-  imageCount.textContent = `${imageTotal} image${imageTotal === 1 ? "" : "s"}`;
+  imageCount.textContent =
+    `${imageTotal} image${imageTotal === 1 ? "" : "s"}`;
+
+  updateBulkControls();
 }
 
 async function deleteImage(filename, card) {
@@ -255,7 +292,7 @@ async function deleteImage(filename, card) {
     if (!response.ok) {
       throw new Error(await getServerError(response, "Delete failed"));
     }
-
+    selectedImages.delete(filename);
     card.remove();
     imageTotal--;
     updateImageCount();
@@ -268,3 +305,95 @@ async function deleteImage(filename, card) {
     showError("Could not delete the image. Please try again.");
   }
 }
+
+
+// ===== Multiple Image Deletion =====
+
+function updateBulkControls() {
+  const count = selectedImages.size;
+
+  bulkActions.classList.toggle("hidden", imageTotal === 0);
+
+  selectedCount.textContent = `${count} selected`;
+
+  bulkDeleteBtn.textContent = bulkDeleting
+    ? "Deleting..."
+    : `Delete Selected (${count})`;
+
+  bulkDeleteBtn.disabled = count === 0 || bulkDeleting;
+
+  selectAll.checked = imageTotal > 0 && count === imageTotal;
+
+  selectAll.indeterminate = count > 0 && count < imageTotal;
+
+  selectAll.disabled = bulkDeleting;
+
+  gallery.querySelectorAll(".image-checkbox").forEach((checkbox) => {
+    checkbox.disabled = bulkDeleting;
+  });
+
+  gallery.querySelectorAll(".delete-btn").forEach((button) => {
+    button.disabled = bulkDeleting;
+  });
+}
+
+// Select All / Deselect All
+selectAll.addEventListener("change", () => {
+  const checked = selectAll.checked;
+
+  gallery.querySelectorAll(".image-checkbox").forEach((checkbox) => {
+    checkbox.checked = checked;
+    checkbox.dispatchEvent(new Event("change"));
+  });
+
+  updateBulkControls();
+});
+
+// Delete selected images
+bulkDeleteBtn.addEventListener("click", async () => {
+  if (selectedImages.size === 0 || bulkDeleting) return;
+
+  const filenames = [...selectedImages];
+
+  const confirmed = confirm(
+    `Are you sure you want to delete ${filenames.length} selected image(s)?`
+  );
+
+  if (!confirmed) return;
+
+  hideError();
+  bulkDeleting = true;
+  updateBulkControls();
+
+  try {
+    const response = await fetch(`${API_URL}/bulk`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ filenames }),
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        await getServerError(response, "Bulk deletion failed")
+      );
+    }
+
+    const result = await response.json();
+
+    await loadGallery();
+
+    if (result.failedCount > 0) {
+      showError(
+        `${result.deletedCount} deleted, ${result.failedCount} failed.`
+      );
+    }
+  } catch (error) {
+    console.error("Bulk delete error:", error);
+    showError(error.message || "Could not delete selected images.");
+  } finally {
+    bulkDeleting = false;
+    updateBulkControls();
+  }
+});

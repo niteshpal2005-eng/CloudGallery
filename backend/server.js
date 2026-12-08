@@ -8,6 +8,7 @@ const {
   PutObjectCommand,
   ListObjectsV2Command,
   DeleteObjectCommand,
+  DeleteObjectsCommand,
 } = require("@aws-sdk/client-s3");
 
 const app = express();
@@ -92,6 +93,53 @@ app.get("/api/images", async (req, res) => {
   } catch (error) {
     console.error("S3 list error:", error);
     res.status(500).json({ error: "Could not list images" });
+  }
+});
+
+// BULK DELETE — DELETE /api/images/bulk
+app.delete("/api/images/bulk", async (req, res) => {
+  const { filenames } = req.body || {};
+
+  if (
+    !Array.isArray(filenames) ||
+    filenames.length === 0 ||
+    filenames.length > 1000 ||
+    filenames.some(
+      (name) => typeof name !== "string" || !name.trim()
+    )
+  ) {
+    return res.status(400).json({
+      error: "Select between 1 and 1000 valid images",
+    });
+  }
+
+  try {
+    const result = await s3.send(
+      new DeleteObjectsCommand({
+        Bucket: BUCKET_NAME,
+        Delete: {
+          Objects: [...new Set(filenames)].map((filename) => ({
+            Key: filename,
+          })),
+          Quiet: false,
+        },
+      })
+    );
+
+    const deleted = result.Deleted || [];
+    const errors = result.Errors || [];
+
+    res.status(errors.length ? 207 : 200).json({
+      message: `${deleted.length} images deleted`,
+      deletedCount: deleted.length,
+      failedCount: errors.length,
+      errors: errors,
+    });
+  } catch (error) {
+    console.error("Bulk delete error:", error);
+    res.status(500).json({
+      error: "Failed to delete selected images",
+    });
   }
 });
 
