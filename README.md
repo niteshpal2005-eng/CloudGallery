@@ -105,6 +105,35 @@ docker run -d -p 80:5000 -e AWS_REGION=us-east-1 -e S3_BUCKET_NAME=your-bucket-n
 - The frontend runs from a local server and is not hosted in the cloud.
 - The EC2 public IP changes if the instance is stopped and started (no Elastic IP).
 
+
+
+
+
+## Multiple Image Deletion
+
+CloudGallery supports bulk image deletion, allowing
+users to manage multiple images simultaneously.
+
+### Features
+- Individual image selection using checkboxes
+- Select All and Deselect All
+- Real-time selected image counter
+- Confirmation before bulk deletion
+- Automatic gallery refresh after deletion
+
+### Backend Implementation
+- API: DELETE /api/images/bulk
+- AWS SDK: DeleteObjectsCommand
+- Existing IAM permissions are reused
+- Handles partial deletion failures
+
+### Testing
+- Multiple image selection verified
+- Bulk deletion successfully tested
+- Deletion verified in AWS S3
+- Updated Docker container deployed on AWS EC2
+
+
 ## Project Progress
 
 - Day 1: Environment setup and project structure
