@@ -148,3 +148,15 @@ users to manage multiple images simultaneously.
 - Day 10: Upload type and size limits
 - Day 11: Error messages and upload feedback
 - Day 12: README and documentation
+## Gallery Enhancements
+
+- Drag and drop multiple image uploads.
+- Real-time, case-insensitive filename search.
+- Image sorting by newest, oldest, A-Z and Z-A.
+- Dark mode with persistent theme preference using localStorage.
+- Original filename display on image cards.
+- Dynamic image count and search results.
+- Filter-aware bulk selection to prevent accidental deletion of hidden images.
+- Responsive gallery interface.
+
+All enhancements are implemented using vanilla HTML, CSS and JavaScript without requiring additional AWS services or backend changes.
