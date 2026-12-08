@@ -17,7 +17,7 @@
         <span class="brand-mark">⛅︎</span>  
         <span class="brand-name">CloudGallery</span>
       </div>
-      <span class="brand-tag">Cloud Image Storage</span>
+      <div class="nav-tools"><span class="brand-tag">Cloud Image Storage</span><button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button></div>
     </div>
   </header>
 
@@ -29,12 +29,12 @@
 
     <section class="upload-section">
       <div class="upload-card">
-        <label for="imageInput" class="dropzone" id="dropzone">
+        <label for="imageInput" class="dropzone" id="dropzone" tabindex="0">
           <span class="dropzone-icon">⬆</span>
-          <span class="dropzone-text">Click to choose an image</span>
+          <span class="dropzone-text">Drag & drop images or click to browse</span>
           <span class="dropzone-hint" id="fileNameDisplay">PNG, JPG, GIF or WEBP · max 5 MB</span>
         </label>
-        <input type="file" id="imageInput" accept="image/*" multiple hidden />
+        <input type="file" id="imageInput" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
 
         <div class="preview-row hidden" id="previewRow">
         <div class="preview-thumbs" id="previewThumbs"></div>
@@ -54,12 +54,19 @@
         <h2>My Gallery</h2>
         <span id="imageCount" class="image-count">0 images</span>
       </div>
+      <div class="gallery-tools">
+        <input id="searchInput" type="search" placeholder="Search images by filename…" aria-label="Search images" />
+        <select id="sortOrder" aria-label="Sort images">
+          <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+          <option value="az">Name A–Z</option><option value="za">Name Z–A</option>
+        </select>
+      </div>
       <!-- Bulk delete controls -->
 <div id="bulkActions" class="bulk-actions hidden">
 
   <label class="select-all-label">
     <input type="checkbox" id="selectAll" />
-    Select All
+    Select All Visible
   </label>
 
   <span id="selectedCount" class="selected-count">
@@ -77,6 +84,7 @@
         <p>No images uploaded yet. Choose a file above to get started.</p>
       </div>
 
+      <div id="noResults" class="empty-state hidden">No images match your search.</div>
       <div id="gallery" class="gallery-grid"></div>
     </section>
   </main>
